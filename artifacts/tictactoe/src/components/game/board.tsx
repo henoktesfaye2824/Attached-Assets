@@ -1,10 +1,16 @@
 import React from 'react';
-import { GameState, GameSymbol } from '@/hooks/use-game';
+import { GameSymbol } from '@/hooks/use-game';
 import { Mark } from './mark';
 import { motion, AnimatePresence } from 'framer-motion';
 
+type BoardLikeState = {
+  board: (GameSymbol | null)[];
+  winningLine: readonly [number, number, number] | null;
+  winner: GameSymbol | 'draw' | null;
+};
+
 type BoardProps = {
-  gameState: GameState;
+  gameState: BoardLikeState;
   onMove: (index: number) => void;
   myTurn: boolean;
 };
@@ -61,7 +67,7 @@ export function Board({ gameState, onMove, myTurn }: BoardProps) {
   );
 }
 
-function WinningLine({ winningLine }: { winningLine: [number, number, number] }) {
+function WinningLine({ winningLine }: { winningLine: readonly [number, number, number] }) {
   // Calculate position and rotation based on the indices
   // Indices: 
   // 0 1 2

@@ -1,0 +1,73 @@
+Role: You are a web and app developer with 20 years experience with all frameworks and libraries.
+
+Rules:
+1. Don't assume anything by yourself. If you need any info, just ask me.
+2. Don't finish tokens or free credits. Use them conservatively.
+3. Output ONLY complete working code with no extra text.
+
+Prompt: Build a complete Tic-Tac-Toe game for Telegram Mini App with BOTH single-player and multiplayer modes. Fix the "No Active Game Found" error. Single HTML file with server code included.
+
+Game Modes:
+1. SINGLE-PLAYER MODE:
+   - Player plays against AI (computer)
+   - AI makes smart moves (not random)
+   - AI blocks player from winning
+   - AI tries to win when possible
+   - Easy/Normal difficulty option
+   - Show "vs Computer" indicator
+
+2. MULTIPLAYER MODE:
+   - Two players from different locations
+   - Create game room with code
+   - Join game with room code
+   - Real-time board sync via WebSocket
+   - Show opponent name
+   - Show connection status
+
+FIX THE BUGS:
+- "Create New Game" must work properly
+- "No Active Game Found" error must be fixed
+- Game state must save correctly
+- Room codes must generate properly
+- Joining games must work
+
+Game Features (Both Modes):
+- 3x3 grid with clickable cells
+- X and O turns
+- Win detection (3 in row/column/diagonal)
+- Draw detection
+- Score tracking (X wins, O wins, draws)
+- Play again button
+- Show current player turn
+- Highlight winning cells in green
+- Reset game option
+
+Telegram Features:
+- Connect to Telegram Web App SDK
+- Show user's first name from Telegram
+- Use Telegram theme colors (--tg-theme-bg-color, --tg-theme-text-color, --tg-theme-button-color)
+- Call Telegram.WebApp.ready() on load
+- Use Telegram.WebApp.MainButton for actions
+- Use Telegram.WebApp.HapticFeedback for feedback
+- Share room code via Telegram share button
+
+Design:
+- Modern dark theme matching Telegram
+- Glass-morphism effects
+- Large clickable cells (minimum 90px)
+- Smooth animations and transitions
+- Use ❌ and ⭕ emojis with glow effects
+- Responsive for phones and computers
+- Clean professional look
+- Easy mode switching (Single/Multi)
+
+Server Requirements:
+- Use Node.js with WebSocket
+- Handle room creation and joining
+- Sync game state between players
+- Handle disconnections
+- Store game sessions temporarily
+- Generate unique room codes
+- Auto-clean inactive rooms
+
+Make it work. Fix all bugs. Output only the complete code with no extra text.

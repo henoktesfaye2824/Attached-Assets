@@ -58,9 +58,10 @@ export function GamePage() {
         tg.MainButton.offClick(onClick);
         tg.MainButton.hide();
       };
-    } else {
-      tg.MainButton.hide();
     }
+
+    tg.MainButton.hide();
+    return undefined;
   }, [gameState?.winner, restartGame, tg?.MainButton, haptic]);
   
   // Haptic feedback on state changes
@@ -104,7 +105,7 @@ export function GamePage() {
     setLocation('/');
   };
 
-  if (!gameState) {
+  if (!gameState || !mySymbol) {
     return (
       <div className="min-h-[100dvh] flex flex-col items-center justify-center p-6 text-center space-y-4">
         {connectionState === 'connecting' ? (

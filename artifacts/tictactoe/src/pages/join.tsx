@@ -67,9 +67,10 @@ export function JoinPage() {
         tg.MainButton.offClick(onClick);
         tg.MainButton.hide();
       };
-    } else {
-      tg.MainButton.hide();
     }
+
+    tg.MainButton.hide();
+    return undefined;
   }, [code, isJoining, tg?.MainButton, haptic]);
 
   const handleJoin = () => {

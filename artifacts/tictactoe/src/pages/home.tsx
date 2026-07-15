@@ -1,15 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Play, LogIn, Swords, HelpCircle, ScanLine } from 'lucide-react';
+import { Play, Swords, ScanLine, Bot, Users, Zap, Brain } from 'lucide-react';
 import { useTelegram } from '@/hooks/use-telegram';
 import { useGameWebSocket } from '@/hooks/use-game';
+import type { Difficulty } from '@/lib/ai';
+
+type Mode = 'friend' | 'computer';
 
 export function HomePage() {
   const [, setLocation] = useLocation();
   const { tg, haptic, getUserName } = useTelegram();
   const { createRoom, gameState, roomId, mySymbol } = useGameWebSocket();
-  const [showJoin, setShowJoin] = useState(false);
+  const [mode, setMode] = useState<Mode>('friend');
+  const [difficulty, setDifficulty] = useState<Difficulty>('normal');
 
   // If already in a room and initialized, go to game
   useEffect(() => {
@@ -35,6 +39,17 @@ export function HomePage() {
     createRoom(name);
     // The useGameWebSocket hook will automatically receive 'created' and set state,
     // which triggers the useEffect above to navigate to /game
+  };
+
+  const handleModeChange = (next: Mode) => {
+    if (next === mode) return;
+    haptic.selection();
+    setMode(next);
+  };
+
+  const handleStartVsComputer = () => {
+    haptic.impact('medium');
+    setLocation(`/single?difficulty=${difficulty}`);
   };
 
   return (
@@ -82,45 +97,128 @@ export function HomePage() {
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.1 }}
-          className="text-center mb-12 w-full max-w-sm"
+          className="text-center mb-8 w-full max-w-sm"
         >
           <h1 className="text-4xl font-black tracking-tight mb-3">Tic-Tac-Toe</h1>
           <p className="text-muted-foreground text-lg px-4">
-            Play live against a friend right here in Telegram.
+            {mode === 'friend'
+              ? 'Play live against a friend right here in Telegram.'
+              : 'Sharpen your game against the computer.'}
           </p>
         </motion.div>
 
-        <motion.div 
+        <motion.div
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.2 }}
-          className="w-full max-w-[320px] space-y-4"
+          transition={{ delay: 0.15 }}
+          className="w-full max-w-[320px] flex items-center gap-2 mb-6 p-1 rounded-2xl bg-card/60 border border-white/5"
         >
           <button
-            onClick={handleCreateGame}
-            className="w-full relative overflow-hidden group flex items-center justify-center gap-3 py-4 rounded-2xl bg-[var(--tg-theme-button-color,#2ea6ff)] text-[var(--tg-theme-button-text-color,#fff)] font-bold text-lg shadow-[0_8px_16px_rgba(46,166,255,0.25)] active:scale-[0.98] transition-all"
+            onClick={() => handleModeChange('friend')}
+            className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition-all ${
+              mode === 'friend'
+                ? 'bg-[var(--tg-theme-button-color,#2ea6ff)] text-[var(--tg-theme-button-text-color,#fff)] shadow-md'
+                : 'text-muted-foreground'
+            }`}
           >
-            <div className="absolute inset-0 bg-white/20 translate-y-full group-active:translate-y-0 transition-transform" />
-            <Play className="w-5 h-5 fill-current" />
-            Create New Game
+            <Users className="w-4 h-4" />
+            vs Friend
           </button>
-          
           <button
-            onClick={() => {
-              haptic.impact('light');
-              setLocation('/join');
-            }}
-            className="w-full flex items-center justify-center gap-3 py-4 rounded-2xl bg-card border font-bold text-lg hover:bg-card/80 active:scale-[0.98] transition-all shadow-sm"
+            onClick={() => handleModeChange('computer')}
+            className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition-all ${
+              mode === 'computer'
+                ? 'bg-[var(--tg-theme-button-color,#2ea6ff)] text-[var(--tg-theme-button-text-color,#fff)] shadow-md'
+                : 'text-muted-foreground'
+            }`}
           >
-            <ScanLine className="w-5 h-5" />
-            Join with Code
+            <Bot className="w-4 h-4" />
+            vs Computer
           </button>
         </motion.div>
+
+        <AnimatePresence mode="wait">
+          {mode === 'friend' ? (
+            <motion.div
+              key="friend"
+              initial={{ y: 10, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: -10, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="w-full max-w-[320px] space-y-4"
+            >
+              <button
+                onClick={handleCreateGame}
+                className="w-full relative overflow-hidden group flex items-center justify-center gap-3 py-4 rounded-2xl bg-[var(--tg-theme-button-color,#2ea6ff)] text-[var(--tg-theme-button-text-color,#fff)] font-bold text-lg shadow-[0_8px_16px_rgba(46,166,255,0.25)] active:scale-[0.98] transition-all"
+              >
+                <div className="absolute inset-0 bg-white/20 translate-y-full group-active:translate-y-0 transition-transform" />
+                <Play className="w-5 h-5 fill-current" />
+                Create New Game
+              </button>
+
+              <button
+                onClick={() => {
+                  haptic.impact('light');
+                  setLocation('/join');
+                }}
+                className="w-full flex items-center justify-center gap-3 py-4 rounded-2xl bg-card border font-bold text-lg hover:bg-card/80 active:scale-[0.98] transition-all shadow-sm"
+              >
+                <ScanLine className="w-5 h-5" />
+                Join with Code
+              </button>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="computer"
+              initial={{ y: 10, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: -10, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="w-full max-w-[320px] space-y-4"
+            >
+              <div className="flex items-center gap-2 p-1 rounded-2xl bg-card/60 border border-white/5">
+                <button
+                  onClick={() => {
+                    haptic.selection();
+                    setDifficulty('easy');
+                  }}
+                  className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-bold transition-all ${
+                    difficulty === 'easy' ? 'bg-card shadow-sm border' : 'text-muted-foreground'
+                  }`}
+                >
+                  <Zap className="w-3.5 h-3.5" />
+                  Easy
+                </button>
+                <button
+                  onClick={() => {
+                    haptic.selection();
+                    setDifficulty('normal');
+                  }}
+                  className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-bold transition-all ${
+                    difficulty === 'normal' ? 'bg-card shadow-sm border' : 'text-muted-foreground'
+                  }`}
+                >
+                  <Brain className="w-3.5 h-3.5" />
+                  Normal
+                </button>
+              </div>
+
+              <button
+                onClick={handleStartVsComputer}
+                className="w-full relative overflow-hidden group flex items-center justify-center gap-3 py-4 rounded-2xl bg-[var(--tg-theme-button-color,#2ea6ff)] text-[var(--tg-theme-button-text-color,#fff)] font-bold text-lg shadow-[0_8px_16px_rgba(46,166,255,0.25)] active:scale-[0.98] transition-all"
+              >
+                <div className="absolute inset-0 bg-white/20 translate-y-full group-active:translate-y-0 transition-transform" />
+                <Bot className="w-5 h-5" />
+                Play vs Computer
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
       
       {/* Footer text */}
       <div className="text-center pb-8 text-xs text-muted-foreground opacity-60 font-medium tracking-widest uppercase">
-        Real-time Multiplayer
+        {mode === 'friend' ? 'Real-time Multiplayer' : 'Single Player'}
       </div>
     </div>
   );
