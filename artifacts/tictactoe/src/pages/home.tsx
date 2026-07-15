@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Play, Swords, ScanLine, Bot, Users, Zap, Brain } from 'lucide-react';
+import { Play, Swords, ScanLine, Bot, Users } from 'lucide-react';
 import { useTelegram } from '@/hooks/use-telegram';
 import { useGameWebSocket } from '@/hooks/use-game';
-import type { Difficulty } from '@/lib/ai';
+import { LevelStars } from '@/components/game/level-stars';
+import { AI_LEVEL_META, loadAiProgress } from '@/lib/ai';
 
 type Mode = 'friend' | 'computer';
 
@@ -13,7 +14,8 @@ export function HomePage() {
   const { tg, haptic, getUserName } = useTelegram();
   const { createRoom, gameState, roomId, mySymbol } = useGameWebSocket();
   const [mode, setMode] = useState<Mode>('friend');
-  const [difficulty, setDifficulty] = useState<Difficulty>('normal');
+  const aiProgress = loadAiProgress();
+  const levelMeta = AI_LEVEL_META[aiProgress.level];
 
   // If already in a room and initialized, go to game
   useEffect(() => {
@@ -49,7 +51,7 @@ export function HomePage() {
 
   const handleStartVsComputer = () => {
     haptic.impact('medium');
-    setLocation(`/single?difficulty=${difficulty}`);
+    setLocation('/single');
   };
 
   return (
@@ -176,31 +178,14 @@ export function HomePage() {
               transition={{ duration: 0.2 }}
               className="w-full max-w-[320px] space-y-4"
             >
-              <div className="flex items-center gap-2 p-1 rounded-2xl bg-card/60 border border-white/5">
-                <button
-                  onClick={() => {
-                    haptic.selection();
-                    setDifficulty('easy');
-                  }}
-                  className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-bold transition-all ${
-                    difficulty === 'easy' ? 'bg-card shadow-sm border' : 'text-muted-foreground'
-                  }`}
-                >
-                  <Zap className="w-3.5 h-3.5" />
-                  Easy
-                </button>
-                <button
-                  onClick={() => {
-                    haptic.selection();
-                    setDifficulty('normal');
-                  }}
-                  className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-bold transition-all ${
-                    difficulty === 'normal' ? 'bg-card shadow-sm border' : 'text-muted-foreground'
-                  }`}
-                >
-                  <Brain className="w-3.5 h-3.5" />
-                  Normal
-                </button>
+              <div className="flex flex-col items-center gap-2 p-4 rounded-2xl bg-card/60 border border-white/5">
+                <span className="text-sm font-black tracking-tight">
+                  Level {levelMeta.level} · {levelMeta.name}
+                </span>
+                <LevelStars level={levelMeta.level} />
+                <span className="text-[11px] text-muted-foreground font-medium text-center">
+                  {levelMeta.description} — win 3 in a row to level up
+                </span>
               </div>
 
               <button

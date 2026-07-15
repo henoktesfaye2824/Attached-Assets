@@ -1,21 +1,32 @@
-import React, { useEffect, useState } from 'react';
-import { useLocation, useSearch } from 'wouter';
+import React, { useEffect } from 'react';
+import { useLocation } from 'wouter';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bot, ArrowLeft, Zap, Brain } from 'lucide-react';
+import { Bot, ArrowLeft, TrendingDown, TrendingUp } from 'lucide-react';
 import { Board } from '@/components/game/board';
+import { LevelStars } from '@/components/game/level-stars';
 import { useTelegram } from '@/hooks/use-telegram';
 import { useLocalGame } from '@/hooks/use-local-game';
-import type { Difficulty } from '@/lib/ai';
+import { AI_LEVEL_META, WINS_TO_LEVEL_UP, LOSSES_TO_RESET } from '@/lib/ai';
 
 export function SinglePlayerPage() {
   const [, setLocation] = useLocation();
-  const search = useSearch();
-  const { tg, haptic, getUserName, showAlert } = useTelegram();
+  const { tg, haptic, getUserName } = useTelegram();
 
-  const initialDifficulty: Difficulty = new URLSearchParams(search).get('difficulty') === 'easy' ? 'easy' : 'normal';
-  const [difficulty, setDifficulty] = useState<Difficulty>(initialDifficulty);
-  const { state, aiThinking, makeMove, restart, playerMark, aiMark } = useLocalGame(difficulty);
+  const {
+    state,
+    aiThinking,
+    makeMove,
+    restart,
+    playerMark,
+    aiMark,
+    level,
+    winStreak,
+    lossStreak,
+    levelChangeEvent,
+    clearLevelChangeEvent,
+  } = useLocalGame();
   const playerName = getUserName();
+  const levelMeta = AI_LEVEL_META[level];
 
   const myTurn = state.turn === playerMark && !state.winner;
 
@@ -26,6 +37,14 @@ export function SinglePlayerPage() {
     else if (state.winner === 'draw') haptic.impact('medium');
     else haptic.notification('error');
   }, [state.winner, playerMark, haptic]);
+
+  // Extra haptic + auto-dismiss for the level-up / level-down banner.
+  useEffect(() => {
+    if (!levelChangeEvent) return;
+    haptic.notification(levelChangeEvent.type === 'up' ? 'success' : 'warning');
+    const timer = setTimeout(() => clearLevelChangeEvent(), 2200);
+    return () => clearTimeout(timer);
+  }, [levelChangeEvent, haptic, clearLevelChangeEvent]);
 
   // Telegram MainButton for "Play Again".
   useEffect(() => {
@@ -56,13 +75,6 @@ export function SinglePlayerPage() {
     setLocation('/');
   };
 
-  const handleDifficultyChange = (next: Difficulty) => {
-    if (next === difficulty) return;
-    haptic.selection();
-    setDifficulty(next);
-    restart();
-  };
-
   const handleRestart = () => {
     haptic.impact('medium');
     restart();
@@ -87,20 +99,20 @@ export function SinglePlayerPage() {
       </header>
 
       <div className="flex-1 flex flex-col p-6 z-10 max-w-[500px] mx-auto w-full">
-        {/* Difficulty toggle */}
-        <div className="flex items-center justify-center gap-2 mb-6">
-          <DifficultyPill
-            label="Easy"
-            icon={<Zap className="w-3.5 h-3.5" />}
-            active={difficulty === 'easy'}
-            onClick={() => handleDifficultyChange('easy')}
-          />
-          <DifficultyPill
-            label="Normal"
-            icon={<Brain className="w-3.5 h-3.5" />}
-            active={difficulty === 'normal'}
-            onClick={() => handleDifficultyChange('normal')}
-          />
+        {/* Level indicator */}
+        <div className="flex flex-col items-center gap-1.5 mb-6">
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-black tracking-tight">
+              Level {level} · {levelMeta.name}
+            </span>
+          </div>
+          <LevelStars level={level} />
+          <span className="text-[11px] text-muted-foreground font-medium">
+            {level < 5
+              ? `${winStreak}/${WINS_TO_LEVEL_UP} wins to level up`
+              : 'Max level reached'}
+            {lossStreak > 0 && level > 1 && ` · ${lossStreak}/${LOSSES_TO_RESET} losses to reset`}
+          </span>
         </div>
 
         {/* Players Info & Score */}
@@ -192,33 +204,57 @@ export function SinglePlayerPage() {
           )}
         </AnimatePresence>
       </div>
-    </div>
-  );
-}
 
-function DifficultyPill({
-  label,
-  icon,
-  active,
-  onClick,
-}: {
-  label: string;
-  icon: React.ReactNode;
-  active: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold border transition-all active:scale-95 ${
-        active
-          ? 'bg-[var(--tg-theme-button-color,#2ea6ff)] text-[var(--tg-theme-button-text-color,#fff)] border-transparent shadow-md'
-          : 'bg-card/60 text-muted-foreground border-white/10'
-      }`}
-    >
-      {icon}
-      {label}
-    </button>
+      {/* Level up / level down overlay */}
+      <AnimatePresence>
+        {levelChangeEvent && (
+          <motion.div
+            key="level-change"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm pointer-events-none"
+          >
+            <motion.div
+              initial={{ scale: 0.4, opacity: 0, rotate: -8 }}
+              animate={{ scale: 1, opacity: 1, rotate: 0 }}
+              exit={{ scale: 0.6, opacity: 0 }}
+              transition={{ type: 'spring', damping: 12, stiffness: 200 }}
+              className={`flex flex-col items-center gap-3 px-10 py-8 rounded-[2rem] border shadow-2xl ${
+                levelChangeEvent.type === 'up'
+                  ? 'bg-card border-[var(--tg-theme-button-color,#2ea6ff)]/40'
+                  : 'bg-card border-[var(--destructive,#ff5a5a)]/40'
+              }`}
+            >
+              <motion.div
+                animate={{ scale: [1, 1.15, 1] }}
+                transition={{ duration: 0.8, repeat: 2 }}
+                className={`w-16 h-16 rounded-full flex items-center justify-center ${
+                  levelChangeEvent.type === 'up'
+                    ? 'bg-[var(--tg-theme-button-color,#2ea6ff)]/15 text-[var(--tg-theme-button-color,#2ea6ff)]'
+                    : 'bg-[var(--destructive,#ff5a5a)]/15 text-[var(--destructive,#ff5a5a)]'
+                }`}
+              >
+                {levelChangeEvent.type === 'up' ? (
+                  <TrendingUp className="w-8 h-8" />
+                ) : (
+                  <TrendingDown className="w-8 h-8" />
+                )}
+              </motion.div>
+              <div className="text-center">
+                <div className="text-2xl font-black tracking-tight">
+                  {levelChangeEvent.type === 'up' ? 'Level Up!' : 'Level Reset'}
+                </div>
+                <div className="text-sm font-semibold text-muted-foreground mt-1">
+                  Level {levelChangeEvent.level} · {AI_LEVEL_META[levelChangeEvent.level].name}
+                </div>
+              </div>
+              <LevelStars level={levelChangeEvent.level} />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }
 
