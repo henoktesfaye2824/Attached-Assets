@@ -1,0 +1,68 @@
+Role: You are a web and app developer with 20 years experience with all frameworks and libraries.
+
+Rules: 
+1. Don't assume anything by yourself. If you need any info, just ask me.
+2. Don't finish the tokens or the free credits. Use them conservatively.
+3. Output ONLY the complete code. No explanations. No markdown. Just code.
+
+Prompt: Build a complete Tic-Tac-Toe game for Telegram Mini App with online multiplayer using Telegram's built-in features for data sharing. Put everything in one file (HTML, CSS, and JavaScript all together).
+
+Game features: 
+- Two players play from different devices over the internet
+- Real-time board sync between players
+- 3x3 grid with clickable cells
+- Check for winner (3 in a row, column, or diagonal)
+- Check for draw (all cells filled with no winner)
+- Keep score (X wins, O wins, draws)
+- Play again button to reset the board
+- Show current player turn with clear indicator
+- Show waiting indicator when opponent's turn
+- Show connection/status updates
+
+Multiplayer using Telegram features:
+- Use Telegram.WebApp.CloudStorage to share game state between players
+- Each game has a unique room ID generated from game data
+- Player 1 creates game and shares room ID via Telegram's share button
+- Player 2 joins using room ID through a join screen
+- Use Telegram.WebApp.sendData() for real-time move updates
+- Use Telegram.WebApp.onEvent('dataReceived') to receive opponent moves
+- Both players see live updates when moves are made
+- Prevent moves when it's not your turn
+- Handle disconnections gracefully
+- Show opponent's Telegram username
+
+Telegram features: 
+- Connect to Telegram Web App SDK
+- Show both players' names from Telegram.WebApp.initDataUnsafe.user
+- Use Telegram's colors (--tg-theme-bg-color, --tg-theme-text-color, --tg-theme-button-color, --tg-theme-secondary-bg-color)
+- Call Telegram.WebApp.ready() when game starts
+- Use Telegram.WebApp.shareToStory() or share link for room invites
+- Use Telegram.WebApp.MainButton for game actions
+- Use Telegram.WebApp.HapticFeedback for tactile feedback
+- Use Telegram.WebApp.showAlert() and showConfirm() for notifications
+
+Design and styling: 
+- Modern, premium dark theme matching Telegram dark mode
+- Gradient backgrounds and glass-morphism effects
+- Large clickable cells with rounded corners (minimum 90px for easy tapping)
+- Hover effects, tap animations, smooth transitions
+- Use ❌ and ⭕ emojis styled beautifully with size and glow
+- Highlight winning cells with glowing green effect
+- Show current turn with pulsing or glowing indicator
+- Show room code and share button at top
+- Show opponent name and online status
+- Join screen with room code input
+- Score cards as glass panels
+- Title with game emoji
+- Fully responsive for phones and computers
+- Clean typography with good contrast
+- Subtle background pattern or gradient
+- Polished and professional feel
+
+Implementation notes:
+- Use CloudStorage keys: game_{roomId}_board, game_{roomId}_turn, game_{roomId}_playerX, game_{roomId}_playerO
+- Use sendData() to broadcast moves with {type:'move', roomId, cellIndex, player}
+- Both players listen for data events and update board accordingly
+- Handle edge cases: both players joining same room, reconnection, game completion
+
+Don't use any outside files except the Telegram SDK. Give me only the code with no extra text.
