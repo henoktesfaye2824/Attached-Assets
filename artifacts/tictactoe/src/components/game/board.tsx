@@ -24,7 +24,7 @@ export function Board({ gameState, onMove, myTurn }: BoardProps) {
         <div className="absolute inset-0 pointer-events-none rounded-2xl bg-gradient-to-tr from-transparent via-white/5 to-transparent"></div>
       </div>
       
-      <div className="relative h-full w-full grid grid-cols-3 grid-rows-3 gap-[2px] bg-border/20 rounded-2xl p-[6px] backdrop-blur-md">
+      <div className="relative h-full w-full grid grid-cols-3 grid-rows-3 gap-[3px] bg-white/25 dark:bg-white/20 rounded-2xl p-[6px] backdrop-blur-md">
         {board.map((symbol, i) => {
           const isWinningCell = winningLine?.includes(i);
           return (
@@ -32,6 +32,7 @@ export function Board({ gameState, onMove, myTurn }: BoardProps) {
               key={i}
               className={`
                 relative bg-card flex items-center justify-center 
+                border border-white/10 dark:border-white/10
                 transition-colors duration-200 
                 ${!symbol && myTurn && !gameState.winner ? 'hover:bg-white/10 active:bg-white/20 cursor-pointer' : ''}
                 ${!symbol && (!myTurn || gameState.winner) ? 'cursor-not-allowed opacity-80' : ''}
